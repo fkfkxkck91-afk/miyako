@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Miyako</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #000000;
+            color: white;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Effet de particules 3D */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #5865f2;
+            border-radius: 50%;
+            animation: float 8s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.7; }
+            50% { transform: translateY(-30px) rotate(180deg); opacity: 1; }
+        }
+
+        /* Header */
+        .chat-header {
+            background: rgba(26, 26, 26, 0.9);
+            padding: 15px 30px;
+            border-bottom: 1px solid rgba(88, 101, 242, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 5px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 100;
+        }
+
+        .chat-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            background: linear-gradient(45deg, #5865f2, #eb459e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(88, 101, 242, 0.5);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 20px rgba(88, 101, 242, 0.5); }
+            to { text-shadow: 0 0 30px rgba(88, 101, 242, 0.8), 0 0 40px rgba(88, 101, 242, 0.6); }
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        /* Bouton Liste d'amis avec effet 3D */
+        .friends-button {
+            background: linear-gradient(45deg, #5865f2, #4752c4);
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            border: none;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(88, 101, 242, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .friends-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .friends-button:hover::before {
+            left: 100%;
+        }
+
+        .friends-button:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(88, 101, 242, 0.5);
+        }
+
+        .friend-count {
+            background: #eb459e;
+            border-radius: 12px;
+            padding: 3px 8px;
+            font-size: 0.8em;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        /* Menu utilisateur */
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            position: relative;
+            padding: 8px 15px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            background: rgba(64, 68, 75, 0.3);
+        }
+
+        .user-menu:hover {
+            background: rgba(88, 101, 242, 0.2);
+        }
+
+        .user-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: rgba(42, 42, 42, 0.95);
+            border-radius: 10px;
+            padding: 10px 0;
+            min-width: 180px;
+            display: none;
+            z-index: 1000;
+            border: 1px solid rgba(88, 101, 242, 0.3);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .user-menu:hover .user-dropdown {
+            display: block;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dropdown-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(88, 101, 242, 0.2);
+            padding-left: 25px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            overflow: hidden;
+            border: 2px solid;
+            transition: all 0.3s ease;
+        }
+
+        .user-avatar:hover {
+            transform: scale(1.1);
+        }
+
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Zone des messages */
+        .messages-container {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Messages avec effet 3D */
+        .message {
+            display: flex;
+            gap: 20px;
+            animation: messageAppear 0.5s ease;
+            padding: 15px;
+            border-radius: 15px;
+            background: rgba(42, 42, 42, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(88, 101, 242, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .message::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(180deg, #5865f2, #eb459e);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .message:hover::before {
+            opacity: 1;
+        }
+
+        .message:hover {
+            transform: translateX(10px) scale(1.02);
+            background: rgba(88, 101, 242, 0.1);
+            box-shadow: 0 10px 30px rgba(88, 101, 242, 0.2);
+        }
+
+        @keyframes messageAppear {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .message-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+            overflow: hidden;
+            border: 2px solid;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .message-avatar:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .message-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .message-content {
+            flex-grow: 1;
+        }
+
+        .message-header {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .message-author {
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .message-author:hover {
+            text-decoration: underline;
+        }
+
+        .message-time {
+            color: #888;
+            font-size: 0.8em;
+        }
+
+        .message-text {
+            color: #ffffff;
+            line-height: 1.5;
+        }
+
+        /* Barre d'écriture */
+        .input-container {
+            background: rgba(26, 26, 26, 0.9);
+            padding: 25px 30px;
+            border-top: 1px solid rgba(88, 101, 242, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .input-wrapper {
+            background: rgba(42, 42, 42, 0.8);
+            border-radius: 15px;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 2px solid rgba(88, 101, 242, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #5865f2;
+            box-shadow: 0 5px 30px rgba(88, 101, 242, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .message-input {
+            flex-grow: 1;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.1em;
+            outline: none;
+            padding: 10px 0;
+        }
+
+        .message-input:disabled {
+            opacity: 0.5;
+        }
+
+        .send-button {
+            background: linear-gradient(45deg, #5865f2, #4752c4);
+            border: none;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(88, 101, 242, 0.3);
+        }
+
+        .send-button:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(88, 101, 242, 0.5);
+        }
+
+        .send-button:disabled {
+            background: #333;
+            cursor: not-allowed;
+        }
+
+        /* Modal Profil */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1001;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #2a2a2a;
+            border-radius: 15px;
+            width: 500px;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .close-modal:hover {
+            transform: scale(1.2);
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .profile-banner {
+            height: 150px;
+            background: #36393f; /* Gris Discord par défaut */
+            border-radius: 10px 10px 0 0;
+            margin-bottom: 60px;
+            position: relative;
+            background-size: cover;
+            background-position: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .profile-banner:hover::after {
+            content: '📷 Changer la bannière';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.7);
+            padding: 10px 20px;
+            border-radius: 20px;
+            color: white;
+        }
+
+        .profile-avatar-container {
+            position: absolute;
+            top: 100px;
+            left: 30px;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 5px solid #2a2a2a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            font-weight: bold;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 5px solid;
+            background: #36393f; /* Gris Discord par défaut */
+        }
+
+        .profile-avatar:hover {
+            transform: scale(1.1);
+        }
+
+        .profile-avatar:hover::after {
+            content: '📸';
+            position: absolute;
+            background: rgba(0,0,0,0.7);
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #b9bbbe;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px;
+            background: #333;
+            border: 1px solid #444;
+            border-radius: 8px;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            border-color: #5865f2;
+            box-shadow: 0 0 10px rgba(88, 101, 242, 0.3);
+        }
+
+        .color-preview {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-left: 10px;
+            border: 2px solid white;
+            transition: all 0.3s ease;
+        }
+
+        .color-preview:hover {
+            transform: scale(1.2);
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #5865f2, #4752c4);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(88, 101, 242, 0.3);
+        }
+
+        .save-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(88, 101, 242, 0.5);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        /* Panel Amis avec effet 3D */
+        .friends-panel {
+            position: fixed;
+            right: -400px;
+            top: 0;
+            width: 400px;
+            height: 100vh;
+            background: rgba(42, 42, 42, 0.95);
+            border-left: 1px solid rgba(88, 101, 242, 0.3);
+            transition: right 0.3s ease;
+            z-index: 999;
+            backdrop-filter: blur(20px);
+            box-shadow: -10px 0 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .friends-panel.open {
+            right: 0;
+        }
+
+        .friends-header {
+            padding: 20px;
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-friends {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .close-friends:hover {
+            transform: scale(1.2);
+        }
+
+        .friends-tabs {
+            display: flex;
+            border-bottom: 1px solid #333;
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 15px;
+            background: none;
+            border: none;
+            color: #888;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(88, 101, 242, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .tab-button:hover::before {
+            left: 100%;
+        }
+
+        .tab-button.active {
+            color: white;
+            border-bottom: 2px solid #5865f2;
+            background: rgba(88, 101, 242, 0.1);
+        }
+
+        .tab-content {
+            padding: 20px;
+            height: calc(100vh - 150px);
+            overflow-y: auto;
+        }
+
+        /* Amis avec effet 3D */
+        .friend-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .friend-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(88, 101, 242, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .friend-item:hover::before {
+            left: 100%;
+        }
+
+        .friend-item:hover {
+            transform: translateX(10px) scale(1.02);
+            background: rgba(88, 101, 242, 0.1);
+            box-shadow: 0 10px 30px rgba(88, 101, 242, 0.2);
+        }
+
+        .friend-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            border: 2px solid;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .friend-avatar:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .friend-info {
+            flex: 1;
+        }
+
+        .friend-name {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .friend-status {
+            font-size: 0.8em;
+            color: #888;
+        }
+
+        .online-dot {
+            width: 12px;
+            height: 12px;
+            background: #3ba55c;
+            border-radius: 50%;
+            margin-left: auto;
+            box-shadow: 0 0 10px #3ba55c;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .request-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .request-item:hover {
+            transform: translateX(5px);
+            background: rgba(88, 101, 242, 0.1);
+        }
+
+        .request-actions {
+            display: flex;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+        .accept-btn, .decline-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+        }
+
+        .accept-btn {
+            background: #3ba55c;
+            color: white;
+            box-shadow: 0 3px 10px rgba(59, 165, 92, 0.3);
+        }
+
+        .accept-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 165, 92, 0.5);
+        }
+
+        .decline-btn {
+            background: #ed4245;
+            color: white;
+            box-shadow: 0 3px 10px rgba(237, 66, 69, 0.3);
+        }
+
+        .decline-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(237, 66, 69, 0.5);
+        }
+
+        .add-friend {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .search-input {
+            padding: 12px;
+            background: #333;
+            border: 1px solid #444;
+            border-radius: 8px;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: #5865f2;
+            box-shadow: 0 0 10px rgba(88, 101, 242, 0.3);
+        }
+
+        .search-btn {
+            padding: 12px;
+            background: #5865f2;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(88, 101, 242, 0.3);
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(88, 101, 242, 0.5);
+        }
+
+        .search-result {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .search-result:hover {
+            transform: translateX(5px);
+            background: rgba(88, 101, 242, 0.1);
+        }
+
+        .add-friend-btn {
+            margin-left: auto;
+            padding: 8px 16px;
+            background: #5865f2;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(88, 101, 242, 0.3);
+        }
+
+        .add-friend-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(88, 101, 242, 0.5);
+        }
+
+        /* Modal Profil Utilisateur */
+        .user-profile-modal .profile-banner {
+            background: #36393f;
+        }
+
+        .user-profile-modal .profile-avatar {
+            background: #36393f;
+        }
+
+        .add-friend-profile-btn {
+            width: 100%;
+            padding: 12px;
+            background: #5865f2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .add-friend-profile-btn:hover {
+            background: #4752c4;
+            transform: translateY(-2px);
+        }
+
+        /* Scrollbar */
+        .messages-container::-webkit-scrollbar,
+        .tab-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .messages-container::-webkit-scrollbar-track,
+        .tab-content::-webkit-scrollbar-track {
+            background: rgba(42, 42, 42, 0.5);
+        }
+
+        .messages-container::-webkit-scrollbar-thumb,
+        .tab-content::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #5865f2, #eb459e);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Particules 3D -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Header -->
+    <div class="chat-header">
+        <div class="chat-title">💬 Miyako</div>
+        <div class="header-right">
+            <div class="friends-button" onclick="toggleFriendsList()">
+                👥 Liste d'amis <span class="friend-count" id="friendCount">0</span>
+            </div>
+            <div class="user-menu">
+                <div class="user-avatar" id="userAvatar">TU</div>
+                <span id="username">Utilisateur</span>
+                <div class="user-dropdown">
+                    <div class="dropdown-item" onclick="openProfileModal()">✏️ Modifier le profil</div>
+                    <div class="dropdown-item" onclick="logout()">🚪 Déconnexion</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Profil Utilisateur -->
+    <div class="modal" id="profileModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Mon Profil</h3>
+                <button class="close-modal" onclick="closeProfileModal()">×</button>
+            </div>
+            <div class="profile-banner" id="profileBanner" onclick="document.getElementById('bannerInput').click()"></div>
+            <div class="profile-avatar-container">
+                <div class="profile-avatar" id="profileAvatar" onclick="document.getElementById('avatarInput').click()">
+                    <div id="profileAvatarText">TU</div>
+                    <img id="profileAvatarImg" style="display: none;">
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label>Nom d'affichage</label>
+                    <input type="text" id="displayName" value="Utilisateur" maxlength="32">
+                </div>
+                <div class="input-group">
+                    <label>Couleur du profil</label>
+                    <select id="profileColor" onchange="updateProfileColor()">
+                        <option value="#5865f2">Bleu Discord</option>
+                        <option value="#eb459e">Rose</option>
+                        <option value="#57f287">Vert</option>
+                        <option value="#fee75c">Jaune</option>
+                        <option value="#ed4245">Rouge</option>
+                        <option value="#ffffff">Blanc</option>
+                    </select>
+                    <span class="color-preview" id="colorPreview"></span>
+                </div>
+                <button class="save-btn" onclick="saveProfile()">💾 Sauvegarder le profil</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Profil d'un autre utilisateur -->
+    <div class="modal user-profile-modal" id="userProfileModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="userProfileName">Profil</h3>
+                <button class="close-modal" onclick="closeUserProfileModal()">×</button>
+            </div>
+            <div class="profile-banner" id="userProfileBanner"></div>
+            <div class="profile-avatar-container">
+                <div class="profile-avatar" id="userProfileAvatar">
+                    <div id="userProfileAvatarText">TU</div>
+                    <img id="userProfileAvatarImg" style="display: none;">
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label>Statut</label>
+                    <div id="userProfileStatus">En ligne</div>
+                </div>
+                <button class="add-friend-profile-btn" id="userProfileAddFriendBtn" onclick="sendFriendRequestFromProfile()">
+                    👥 Envoyer une demande d'ami
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inputs fichiers cachés -->
+    <input type="file" id="avatarInput" class="file-input" accept="image/*">
+    <input type="file" id="bannerInput" class="file-input" accept="image/*">
+
+    <!-- Panel Amis -->
+    <div class="friends-panel" id="friendsPanel">
+        <div class="friends-header">
+            <h3>👥 Liste d'amis</h3>
+            <button class="close-friends" onclick="toggleFriendsList()">×</button>
+        </div>
+        <div class="friends-tabs">
+            <button class="tab-button active" onclick="showTab('friends')">Amis</button>
+            <button class="tab-button" onclick="showTab('requests')">Demandes <span id="requestsBadge">0</span></button>
+            <button class="tab-button" onclick="showTab('add')">Ajouter</button>
+        </div>
+        
+        <div class="tab-content" id="friendsTab">
+            <div class="friends-list" id="friendsList">
+                <div class="no-friends">Aucun ami pour le moment</div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="requestsTab" style="display: none;">
+            <div class="requests-list" id="requestsList">
+                <div class="no-requests">Aucune demande d'ami</div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="addTab" style="display: none;">
+            <div class="add-friend">
+                <input type="text" class="search-input" id="friendSearch" placeholder="Rechercher un utilisateur...">
+                <button class="search-btn" onclick="searchUser()">🔍 Rechercher</button>
+                <div class="search-results" id="searchResults"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="messages-container" id="messagesContainer">
+        <div class="message">
+            <div class="message-avatar" style="background: #ff6b6b; border-color: #ff6b6b;">🤖</div>
+            <div class="message-content">
+                <div class="message-header">
+                    <span class="message-author" style="color: #ff6b6b;" onclick="openUserProfile('kairo')">Kairo</span>
+                    <span class="message-time">Maintenant</span>
+                </div>
+                <div class="message-text">Bienvenue sur Miyako ! Clique sur mon nom pour voir mon profil et m'ajouter en ami ! 🚀</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barre d'écriture -->
+    <div class="input-container">
+        <div class="input-wrapper">
+            <input type="text" class="message-input" id="messageInput" placeholder="Écrire un message..." maxlength="500">
+            <button class="send-button" onclick="sendMessage()">Envoyer</button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DONNÉES ====================
+        let currentUser = {
+            username: "Utilisateur",
+            displayName: "Utilisateur",
+            avatar: null,
+            banner: null,
+            profileColor: "#5865f2"
+        };
+        
+        let friends = [];
+        let friendRequests = [];
+        let allUsers = [];
+        let selectedUserProfile = null;
+
+        // ==================== INITIALISATION ====================
+        function initApp() {
+            createParticles();
+            loadUser();
+            loadFriendsData();
+            loadAllUsers();
+            setupEventListeners();
+            
+            // Réactiver l'input au cas où
+            setTimeout(() => {
+                document.getElementById('messageInput').disabled = false;
+                document.getElementById('sendButton').disabled = false;
+            }, 100);
+        }
+
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 8 + 's';
+                particle.style.background = ['#5865f2', '#eb459e', '#57f287'][Math.floor(Math.random() * 3)];
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        function loadUser() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = { ...currentUser, ...JSON.parse(savedUser) };
+            }
+            updateUserDisplay();
+        }
+
+        function loadFriendsData() {
+            const saved = localStorage.getItem('friendsData');
+            if (saved) {
+                const data = JSON.parse(saved);
+                friends = data.friends || [];
+                friendRequests = data.requests || [];
+            }
+            updateFriendsDisplay();
+        }
+
+        function loadAllUsers() {
+            allUsers = [
+                { 
+                    id: 'kairo', 
+                    username: 'kairo', 
+                    displayName: 'Kairo', 
+                    avatar: null, 
+                    online: true, 
+                    profileColor: "#ff6b6b",
+                    banner: null,
+                    isBot: true
+                },
+                { id: '1', username: 'Jean', displayName: 'Jean', avatar: null, online: true, profileColor: "#5865f2", banner: null },
+                { id: '2', username: 'Marie', displayName: 'Marie', avatar: null, online: false, profileColor: "#eb459e", banner: null },
+                { id: '3', username: 'Pierre', displayName: 'Pierre', avatar: null, online: true, profileColor: "#57f287", banner: null }
+            ];
+        }
+
+        function saveUserData() {
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            localStorage.setItem('friendsData', JSON.stringify({
+                friends: friends,
+                requests: friendRequests
+            }));
+        }
+
+        function setupEventListeners() {
+            const messageInput = document.getElementById('messageInput');
+            messageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') sendMessage();
+            });
+
+            // Réactiver l'input quand on clique dessus
+            messageInput.addEventListener('focus', function() {
+                this.disabled = false;
+            });
+
+            // Gestion des fichiers
+            document.getElementById('avatarInput').addEventListener('change', handleAvatarChange);
+            document.getElementById('bannerInput').addEventListener('change', handleBannerChange);
+
+            // Réactiver les boutons après les modals
+            document.addEventListener('click', function() {
+                messageInput.disabled = false;
+                document.getElementById('sendButton').disabled = false;
+            });
+        }
+
+        // ==================== PROFIL ====================
+        function openProfileModal() {
+            document.getElementById('displayName').value = currentUser.displayName;
+            document.getElementById('profileColor').value = currentUser.profileColor;
+            updateProfileColor();
+            loadProfileImages();
+            document.getElementById('profileModal').classList.add('show');
+            
+            // Réactiver l'input après ouverture du modal
+            setTimeout(() => {
+                document.getElementById('messageInput').disabled = false;
+            }, 100);
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profileModal').classList.remove('show');
+            // Réactiver l'input après fermeture
+            document.getElementById('messageInput').disabled = false;
+            document.getElementById('sendButton').disabled = false;
+        }
+
+        function updateProfileColor() {
+            const color = document.getElementById('profileColor').value;
+            document.getElementById('colorPreview').style.backgroundColor = color;
+            currentUser.profileColor = color;
+            updateUserDisplay();
+        }
+
+        function loadProfileImages() {
+            const avatarImg = document.getElementById('profileAvatarImg');
+            const avatarText = document.getElementById('profileAvatarText');
+            const banner = document.getElementById('profileBanner');
+            const profileAvatar = document.getElementById('profileAvatar');
+
+            // Appliquer la couleur
+            profileAvatar.style.borderColor = currentUser.profileColor;
+            document.getElementById('colorPreview').style.backgroundColor = currentUser.profileColor;
+
+            if (currentUser.avatar) {
+                avatarImg.src = currentUser.avatar;
+                avatarImg.style.display = 'block';
+                avatarText.style.display = 'none';
+            } else {
+                avatarImg.style.display = 'none';
+                avatarText.style.display = 'block';
+                avatarText.textContent = currentUser.displayName.substring(0, 2).toUpperCase();
+                profileAvatar.style.background = currentUser.profileColor;
+            }
+
+            if (currentUser.banner) {
+                banner.style.backgroundImage = `url(${currentUser.banner})`;
+            } else {
+                banner.style.background = '#36393f'; // Gris Discord
+            }
+        }
+
+        function handleAvatarChange(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentUser.avatar = e.target.result;
+                    updateUserDisplay();
+                    loadProfileImages();
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function handleBannerChange(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentUser.banner = e.target.result;
+                    loadProfileImages();
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function saveProfile() {
+            const displayName = document.getElementById('displayName').value.trim();
+            if (displayName) {
+                currentUser.displayName = displayName;
+                updateUserDisplay();
+                saveUserData();
+                closeProfileModal();
+                showNotification('Profil mis à jour ! ✅');
+            }
+        }
+
+        function updateUserDisplay() {
+            document.getElementById('username').textContent = currentUser.displayName;
+            const avatarElement = document.getElementById('userAvatar');
+            
+            // Appliquer la couleur
+            avatarElement.style.borderColor = currentUser.profileColor;
+            avatarElement.style.background = currentUser.profileColor;
+            
+            if (currentUser.avatar) {
+                avatarElement.innerHTML = `<img src="${currentUser.avatar}">`;
+            } else {
+                avatarElement.textContent = currentUser.displayName.substring(0, 2).toUpperCase();
+            }
+        }
+
+        // ==================== PROFIL UTILISATEUR ====================
+        function openUserProfile(userId) {
+            const user = allUsers.find(u => u.id === userId);
+            if (user) {
+                selectedUserProfile = user;
+                document.getElementById('userProfileName').textContent = user.displayName;
+                document.getElementById('userProfileStatus').textContent = user.online ? 'En ligne' : 'Hors ligne';
+                
+                const avatarImg = document.getElementById('userProfileAvatarImg');
+                const avatarText = document.getElementById('userProfileAvatarText');
+                const banner = document.getElementById('userProfileBanner');
+                const profileAvatar = document.getElementById('userProfileAvatar');
+                const addFriendBtn = document.getElementById('userProfileAddFriendBtn');
+
+                // Appliquer la couleur
+                profileAvatar.style.borderColor = user.profileColor;
+                profileAvatar.style.background = user.profileColor;
+
+                if (user.avatar) {
+                    avatarImg.src = user.avatar;
+                    avatarImg.style.display = 'block';
+                    avatarText.style.display = 'none';
+                } else {
+                    avatarImg.style.display = 'none';
+                    avatarText.style.display = 'block';
+                    avatarText.textContent = user.displayName.substring(0, 2).toUpperCase();
+                }
+
+                if (user.banner) {
+                    banner.style.backgroundImage = `url(${user.banner})`;
+                } else {
+                    banner.style.background = '#36393f';
+                }
+
+                // Vérifier si déjà ami ou demande envoyée
+                const isFriend = friends.some(f => f.id === user.id);
+                const hasRequest = friendRequests.some(r => r.id === user.id);
+                
+                if (isFriend) {
+                    addFriendBtn.textContent = '✅ Déjà ami';
+                    addFriendBtn.disabled = true;
+                    addFriendBtn.style.background = '#3ba55c';
+                } else if (hasRequest) {
+                    addFriendBtn.textContent = '⏳ Demande envoyée';
+                    addFriendBtn.disabled = true;
+                    addFriendBtn.style.background = '#faa81a';
+                } else {
+                    addFriendBtn.textContent = '👥 Envoyer une demande d\'ami';
+                    addFriendBtn.disabled = false;
+                    addFriendBtn.style.background = '#5865f2';
+                }
+
+                document.getElementById('userProfileModal').classList.add('show');
+            }
+        }
+
+        function closeUserProfileModal() {
+            document.getElementById('userProfileModal').classList.remove('show');
+            // Réactiver l'input après fermeture
+            document.getElementById('messageInput').disabled = false;
+            document.getElementById('sendButton').disabled = false;
+        }
+
+        function sendFriendRequestFromProfile() {
+            if (selectedUserProfile) {
+                sendFriendRequest(selectedUserProfile.id);
+                closeUserProfileModal();
+            }
+        }
+
+        // ==================== SYSTÈME D'AMIS ====================
+        function toggleFriendsList() {
+            document.getElementById('friendsPanel').classList.toggle('open');
+            // Réactiver l'input
+            document.getElementById('messageInput').disabled = false;
+        }
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.style.display = 'none';
+            });
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(tabName + 'Tab').style.display = 'block';
+            event.target.classList.add('active');
+        }
+
+        function updateFriendsDisplay() {
+            document.getElementById('friendCount').textContent = friends.length;
+            document.getElementById('requestsBadge').textContent = friendRequests.length;
+
+            const friendsList = document.getElementById('friendsList');
+            if (friends.length === 0) {
+                friendsList.innerHTML = '<div class="no-friends">Aucun ami pour le moment</div>';
+            } else {
+                friendsList.innerHTML = friends.map(friend => `
+                    <div class="friend-item" onclick="openUserProfile('${friend.id}')">
+                        <div class="friend-avatar" style="border-color: ${friend.profileColor || '#5865f2'}; background: ${friend.profileColor || '#5865f2'};">${friend.displayName.substring(0, 2).toUpperCase()}</div>
+                        <div class="friend-info">
+                            <div class="friend-name">${friend.displayName}</div>
+                            <div class="friend-status">${friend.online ? 'En ligne' : 'Hors ligne'}</div>
+                        </div>
+                        ${friend.online ? '<div class="online-dot"></div>' : ''}
+                    </div>
+                `).join('');
+            }
+
+            const requestsList = document.getElementById('requestsList');
+            if (friendRequests.length === 0) {
+                requestsList.innerHTML = '<div class="no-requests">Aucune demande d\'ami</div>';
+            } else {
+                requestsList.innerHTML = friendRequests.map(request => `
+                    <div class="request-item">
+                        <div class="friend-avatar" style="border-color: ${request.profileColor || '#5865f2'}; background: ${request.profileColor || '#5865f2'};">${request.displayName.substring(0, 2).toUpperCase()}</div>
+                        <div class="friend-info">
+                            <div class="friend-name">${request.displayName}</div>
+                        </div>
+                        <div class="request-actions">
+                            <button class="accept-btn" onclick="acceptFriendRequest('${request.id}')">Accepter</button>
+                            <button class="decline-btn" onclick="declineFriendRequest('${request.id}')">Refuser</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function searchUser() {
+            const searchTerm = document.getElementById('friendSearch').value.toLowerCase();
+            const filteredUsers = allUsers.filter(user => 
+                user.displayName.toLowerCase().includes(searchTerm) && user.id !== 'currentUser'
+            );
+            
+            const searchResults = document.getElementById('searchResults');
+            if (filteredUsers.length === 0) {
+                searchResults.innerHTML = '<div>Aucun utilisateur trouvé</div>';
+            } else {
+                searchResults.innerHTML = filteredUsers.map(user => `
+                    <div class="search-result" onclick="openUserProfile('${user.id}')">
+                        <div class="friend-avatar" style="border-color: ${user.profileColor || '#5865f2'}; background: ${user.profileColor || '#5865f2'};">${user.displayName.substring(0, 2).toUpperCase()}</div>
+                        <div class="friend-info">
+                            <div class="friend-name">${user.displayName}</div>
+                            <div class="friend-status">${user.online ? 'En ligne' : 'Hors ligne'}</div>
+                        </div>
+                        <button class="add-friend-btn" onclick="event.stopPropagation(); sendFriendRequest('${user.id}')">Ajouter</button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function sendFriendRequest(userId) {
+            const user = allUsers.find(u => u.id === userId);
+            if (user && !friends.some(f => f.id === userId) && !friendRequests.some(r => r.id === userId)) {
+                friendRequests.push({
+                    id: user.id,
+                    username: user.username,
+                    displayName: user.displayName,
+                    avatar: user.avatar,
+                    profileColor: user.profileColor
+                });
+                updateFriendsDisplay();
+                saveUserData();
+                showNotification(`Demande envoyée à ${user.displayName} !`);
+            }
+        }
+
+        function acceptFriendRequest(requestId) {
+            const request = friendRequests.find(req => req.id === requestId);
+            if (request) {
+                friends.push({ ...request, online: true });
+                friendRequests = friendRequests.filter(req => req.id !== requestId);
+                updateFriendsDisplay();
+                saveUserData();
+                showNotification(`${request.displayName} est maintenant votre ami !`);
+            }
+        }
+
+        function declineFriendRequest(requestId) {
+            friendRequests = friendRequests.filter(req => req.id !== requestId);
+            updateFriendsDisplay();
+            saveUserData();
+            showNotification('Demande refusée');
+        }
+
+        // ==================== CHAT ====================
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                addMessage(currentUser.displayName, message, false, currentUser.avatar, currentUser.profileColor);
+                input.value = '';
+                // Rester focus sur l'input
+                input.focus();
+            }
+        }
+
+        function addMessage(author, text, isBot = false, avatar = null, color = "#5865f2") {
+            const messagesContainer = document.getElementById('messagesContainer');
+            const messageElement = document.createElement('div');
+            messageElement.className = 'message';
+            
+            const now = new Date();
+            const timeString = now.getHours().toString().padStart(2, '0') + ':' + 
+                             now.getMinutes().toString().padStart(2, '0');
+            
+            let avatarContent = avatar ? `<img src="${avatar}">` : author.substring(0, 2).toUpperCase();
+            let avatarStyle = isBot ? 'background: #ff6b6b; border-color: #ff6b6b;' : `background: ${color}; border-color: ${color};`;
+            
+            messageElement.innerHTML = `
+                <div class="message-avatar" style="${avatarStyle}" onclick="openUserProfile('${isBot ? 'kairo' : 'currentUser'}')">${avatarContent}</div>
+                <div class="message-content">
+                    <div class="message-header">
+                        <span class="message-author" style="${isBot ? 'color: #ff6b6b;' : `color: ${color};`}" onclick="openUserProfile('${isBot ? 'kairo' : 'currentUser'}')">${author}</span>
+                        <span class="message-time">${timeString}</span>
+                    </div>
+                    <div class="message-text">${text}</div>
+                </div>
+            `;
+            
+            messagesContainer.appendChild(messageElement);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // ==================== DÉCONNEXION ====================
+        function logout() {
+            if (confirm('Voulez-vous vraiment vous déconnecter ?')) {
+                // Vider le localStorage pour déconnecter complètement
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('friendsData');
+                
+                // Retour à la page de connexion
+                if (typeof require !== 'undefined') {
+                    const { remote } = require('electron');
+                    const currentWindow = remote.getCurrentWindow();
+                    currentWindow.loadFile('index.html');
+                } else {
+                    window.location.href = 'index.html';
+                }
+            }
+        }
+
+        function showNotification(message) {
+            // Notification simple
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #5865f2;
+                color: white;
+                padding: 12px 20px;
+                border-radius: 8px;
+                z-index: 10000;
+                animation: slideInRight 0.3s ease;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // ==================== DÉMARRAGE ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            initApp();
+        });
+
+        // Réactiver l'input en cas de problème
+        setInterval(() => {
+            const messageInput = document.getElementById('messageInput');
+            if (messageInput.disabled) {
+                messageInput.disabled = false;
+            }
+        }, 1000);
+    </script>
+</body>
+</html>

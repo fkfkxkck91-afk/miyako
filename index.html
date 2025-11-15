@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Miyako - Connexion</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #000000;
+            color: white;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Effet de particules 3D */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #5865f2;
+            border-radius: 50%;
+            animation: float 6s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        /* Container principal avec effet 3D */
+        .login-container {
+            background: rgba(26, 26, 26, 0.9);
+            padding: 50px;
+            border-radius: 20px;
+            width: 450px;
+            box-shadow: 
+                0 0 50px rgba(88, 101, 242, 0.3),
+                0 0 100px rgba(88, 101, 242, 0.1),
+                inset 0 0 50px rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(88, 101, 242, 0.3);
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            transition: all 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, 
+                transparent, 
+                rgba(88, 101, 242, 0.1), 
+                transparent);
+            animation: shine 3s infinite;
+            transform: rotate(45deg);
+        }
+
+        @keyframes shine {
+            0% { transform: rotate(45deg) translateX(-100%); }
+            100% { transform: rotate(45deg) translateX(100%); }
+        }
+
+        .login-container:hover {
+            transform: translateY(-10px) rotateX(5deg);
+            box-shadow: 
+                0 20px 60px rgba(88, 101, 242, 0.4),
+                0 0 150px rgba(88, 101, 242, 0.2);
+        }
+
+        /* Titre avec effet néon */
+        h1 {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 2.5em;
+            background: linear-gradient(45deg, #5865f2, #eb459e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(88, 101, 242, 0.5);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 20px rgba(88, 101, 242, 0.5); }
+            to { text-shadow: 0 0 30px rgba(88, 101, 242, 0.8), 0 0 40px rgba(88, 101, 242, 0.6); }
+        }
+
+        /* Groupes d'input */
+        .input-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #b9bbbe;
+            font-size: 0.9em;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #40444b;
+            border-radius: 8px;
+            background: rgba(64, 68, 75, 0.3);
+            color: white;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #5865f2;
+            background: rgba(88, 101, 242, 0.1);
+            box-shadow: 0 0 20px rgba(88, 101, 242, 0.3);
+            transform: scale(1.02);
+        }
+
+        input::placeholder {
+            color: #72767d;
+        }
+
+        /* Boutons avec effet 3D */
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(45deg, #5865f2, #4752c4);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 
+                0 10px 25px rgba(88, 101, 242, 0.4),
+                0 0 50px rgba(88, 101, 242, 0.2);
+        }
+
+        button:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        /* Lien pour switcher */
+        .switch-form {
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        .switch-form a {
+            color: #00aff4;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .switch-form a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #00aff4;
+            transition: width 0.3s ease;
+        }
+
+        .switch-form a:hover::after {
+            width: 100%;
+        }
+
+        .switch-form a:hover {
+            text-shadow: 0 0 10px rgba(0, 175, 244, 0.5);
+        }
+
+        /* Animation d'apparition */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px) rotateX(10deg);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) rotateX(0);
+            }
+        }
+
+        .login-container {
+            animation: fadeInUp 1s ease-out;
+        }
+
+        /* Message d'erreur */
+        .error-message {
+            color: #ed4245;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.9em;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .error-message.show {
+            opacity: 1;
+        }
+
+        /* Loader */
+        .loader {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #fff;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Particules 3D -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Container de connexion -->
+    <div class="login-container">
+        <h1>Miyako</h1>
+        
+        <!-- Formulaire de Connexion -->
+        <div id="loginForm">
+            <div class="input-group">
+                <label>Pseudo</label>
+                <input type="text" id="loginUsername" placeholder="Entrez votre pseudo">
+            </div>
+            <div class="input-group">
+                <label>Mot de passe</label>
+                <input type="password" id="loginPassword" placeholder="Entrez votre mot de passe">
+            </div>
+            <button onclick="login()" id="loginBtn">
+                <span id="loginText">Se connecter</span>
+                <div class="loader" id="loginLoader"></div>
+            </button>
+            <div class="switch-form">
+                <a onclick="showRegister()">Créer un compte</a>
+            </div>
+        </div>
+        
+        <!-- Formulaire d'Inscription -->
+        <div id="registerForm" style="display: none;">
+            <div class="input-group">
+                <label>Pseudo</label>
+                <input type="text" id="registerUsername" placeholder="Choisissez un pseudo">
+            </div>
+            <div class="input-group">
+                <label>Mot de passe</label>
+                <input type="password" id="registerPassword" placeholder="Créez un mot de passe">
+            </div>
+            <button onclick="register()" id="registerBtn">
+                <span id="registerText">Créer le compte</span>
+                <div class="loader" id="registerLoader"></div>
+            </button>
+            <div class="switch-form">
+                <a onclick="showLogin()">Déjà un compte ? Se connecter</a>
+            </div>
+        </div>
+
+        <!-- Message d'erreur -->
+        <div class="error-message" id="errorMessage"></div>
+    </div>
+
+    <script>
+        // Créer les particules 3D
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // Position aléatoire
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                
+                // Animation delay aléatoire
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                
+                // Taille et couleur aléatoires
+                const size = Math.random() * 3 + 2;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                
+                const colors = ['#5865f2', '#eb459e', '#57f287', '#fee75c', '#ed4245'];
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Fonctions pour switcher entre login et register
+        function showRegister() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+            hideError();
+        }
+        
+        function showLogin() {
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+            hideError();
+        }
+
+        // Afficher/masquer les erreurs
+        function showError(message) {
+            const errorElement = document.getElementById('errorMessage');
+            errorElement.textContent = message;
+            errorElement.classList.add('show');
+        }
+
+        function hideError() {
+            const errorElement = document.getElementById('errorMessage');
+            errorElement.classList.remove('show');
+        }
+
+        // Fonction de connexion
+        async function login() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const loginBtn = document.getElementById('loginBtn');
+            const loginText = document.getElementById('loginText');
+            const loginLoader = document.getElementById('loginLoader');
+            
+            if(!username || !password) {
+                showError('Veuillez remplir tous les champs');
+                return;
+            }
+
+            // Afficher le loader
+            loginText.style.display = 'none';
+            loginLoader.style.display = 'block';
+            loginBtn.disabled = true;
+
+            try {
+                // Simulation de connexion
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                // Utiliser Electron pour la connexion
+                if(typeof require !== 'undefined') {
+                    const { ipcRenderer } = require('electron');
+                    const result = await ipcRenderer.invoke('login', { username, password });
+                    
+                    if(result.success) {
+                        // Redirection gérée par main.js
+                    } else {
+                        showError(result.message);
+                    }
+                } else {
+                    // Version Web - simulation
+                    if(username && password) {
+                        // Stocker l'utilisateur et rediriger
+                        localStorage.setItem('currentUser', JSON.stringify({
+                            username: username,
+                            displayName: username,
+                            profileColor: '#5865f2'
+                        }));
+                        window.location.href = 'chat.html';
+                    } else {
+                        showError('Identifiants incorrects');
+                    }
+                }
+            } catch (error) {
+                showError('Erreur de connexion');
+            } finally {
+                // Cacher le loader
+                loginText.style.display = 'block';
+                loginLoader.style.display = 'none';
+                loginBtn.disabled = false;
+            }
+        }
+        
+        // Fonction d'inscription
+        async function register() {
+            const username = document.getElementById('registerUsername').value;
+            const password = document.getElementById('registerPassword').value;
+            const registerBtn = document.getElementById('registerBtn');
+            const registerText = document.getElementById('registerText');
+            const registerLoader = document.getElementById('registerLoader');
+            
+            if(!username || !password) {
+                showError('Veuillez remplir tous les champs');
+                return;
+            }
+
+            // Afficher le loader
+            registerText.style.display = 'none';
+            registerLoader.style.display = 'block';
+            registerBtn.disabled = true;
+
+            try {
+                // Simulation d'inscription
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                // Utiliser Electron pour l'inscription
+                if(typeof require !== 'undefined') {
+                    const { ipcRenderer } = require('electron');
+                    const result = await ipcRenderer.invoke('register', { username, password });
+                    
+                    if(result.success) {
+                        showError('Compte créé avec succès !');
+                        showLogin();
+                    } else {
+                        showError(result.message);
+                    }
+                } else {
+                    // Version Web - simulation
+                    showError('Compte créé avec succès !');
+                    showLogin();
+                }
+            } catch (error) {
+                showError('Erreur lors de la création du compte');
+            } finally {
+                // Cacher le loader
+                registerText.style.display = 'block';
+                registerLoader.style.display = 'none';
+                registerBtn.disabled = false;
+            }
+        }
+
+        // Entrée pour soumettre les formulaires
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                if (document.getElementById('loginForm').style.display !== 'none') {
+                    login();
+                } else {
+                    register();
+                }
+            }
+        });
+
+        // Initialiser les particules au chargement
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+        });
+    </script>
+</body>
+</html>
